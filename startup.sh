@@ -11,7 +11,8 @@ apt-get install -y \
   git \
   rclone \
   tmux \
-  unattended-upgrades
+  unattended-upgrades \
+  zstd
 
 cat <<'EOF' > /etc/apt/apt.conf.d/20auto-upgrades
 APT::Periodic::Update-Package-Lists "1";

@@ -3,7 +3,7 @@ ZONE := us-east1-b
 INSTANCE := outpost
 GCLOUD_FLAGS := --project=$(PROJECT) --billing-project=$(PROJECT)
 
-.PHONY: create dns secrets deploy ssh-iap tailscale-up logs
+.PHONY: create dns secrets deploy matrix ssh-iap tailscale-up logs
 
 create:
 	gcloud compute instances create $(INSTANCE) \
@@ -50,6 +50,12 @@ deploy:
 	scp monobank-sync.py sadovnychyi@$(INSTANCE).dmit.ro:~/.local/bin/monobank-sync
 	scp systemd/monobank-sync.service systemd/monobank-sync.timer sadovnychyi@$(INSTANCE).dmit.ro:~/.config/systemd/user/
 	ssh sadovnychyi@$(INSTANCE).dmit.ro 'chmod +x ~/.local/bin/monobank-sync && sudo loginctl enable-linger sadovnychyi && systemctl --user daemon-reload && systemctl --user enable --now monobank-sync.timer'
+
+matrix:
+	ssh sadovnychyi@$(INSTANCE).dmit.ro 'mkdir -p ~/.config/matrix ~/.config/systemd/user'
+	scp matrix/tuwunel.toml sadovnychyi@$(INSTANCE).dmit.ro:~/.config/matrix/tuwunel.toml
+	scp systemd/tuwunel.service systemd/mautrix@.service sadovnychyi@$(INSTANCE).dmit.ro:~/.config/systemd/user/
+	ssh sadovnychyi@$(INSTANCE).dmit.ro 'bash -s' < matrix/setup.sh
 
 ssh-iap:
 	gcloud compute ssh $(INSTANCE) \

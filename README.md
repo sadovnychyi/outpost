@@ -11,4 +11,5 @@ make tailscale-up
 make dns
 make secrets
 make deploy
+make matrix
 ```

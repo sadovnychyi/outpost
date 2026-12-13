@@ -1,0 +1,14 @@
+[Unit]
+Description=mautrix-%i Matrix bridge
+After=tuwunel.service
+Requires=tuwunel.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/matrix/%i
+ExecStart=%h/.local/bin/mautrix-%i -c %h/.config/matrix/%i/config.yaml -r %h/.config/matrix/appservices/%i.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

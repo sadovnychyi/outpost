@@ -1,0 +1,11 @@
+[global]
+server_name = "outpost.dmit.ro"
+database_path = "/home/sadovnychyi/.local/share/matrix/tuwunel"
+address = ["127.0.0.1"]
+port = [8008]
+
+allow_federation = false
+allow_registration = false
+allow_encryption = false
+
+appservice_dir = "/home/sadovnychyi/.config/matrix/appservices"
