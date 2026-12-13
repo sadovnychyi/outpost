@@ -54,7 +54,7 @@ deploy:
 matrix:
 	ssh sadovnychyi@$(INSTANCE).dmit.ro 'mkdir -p ~/.config/matrix ~/.config/systemd/user'
 	scp matrix/tuwunel.toml sadovnychyi@$(INSTANCE).dmit.ro:~/.config/matrix/tuwunel.toml
-	scp systemd/tuwunel.service systemd/mautrix@.service sadovnychyi@$(INSTANCE).dmit.ro:~/.config/systemd/user/
+	scp systemd/tuwunel.service systemd/mautrix@.service systemd/cloudflared.service sadovnychyi@$(INSTANCE).dmit.ro:~/.config/systemd/user/
 	ssh sadovnychyi@$(INSTANCE).dmit.ro 'bash -s' < matrix/setup.sh
 
 ssh-iap:

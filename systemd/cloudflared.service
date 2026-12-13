@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloudflare Tunnel
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/cloudflared.env
+ExecStart=%h/.local/bin/cloudflared tunnel --no-autoupdate run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

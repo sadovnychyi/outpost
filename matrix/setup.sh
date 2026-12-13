@@ -38,6 +38,13 @@ download_bridge meta meta mautrix-meta-amd64
 download_bridge instagram meta mautrix-instagram-amd64
 download_bridge telegram telegram mautrix-telegram-amd64
 
+if [ ! -x "$HOME/.local/bin/cloudflared" ]; then
+  curl -fsSL -o "$HOME/.local/bin/cloudflared.tmp" \
+    "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"
+  chmod +x "$HOME/.local/bin/cloudflared.tmp"
+  mv "$HOME/.local/bin/cloudflared.tmp" "$HOME/.local/bin/cloudflared"
+fi
+
 umask 077
 
 DP="$HOME/.config/matrix/appservices/doublepuppet.yaml"
@@ -129,3 +136,4 @@ for name in "${BRIDGES[@]}"; do
   fi
   systemctl --user enable --now "mautrix@${name}.service"
 done
+systemctl --user enable --now cloudflared.service
