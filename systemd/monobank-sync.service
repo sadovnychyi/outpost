@@ -1,0 +1,8 @@
+[Unit]
+Description=Sync Monobank statements to Google Drive
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/monobank.env
+ExecStart=%h/.local/bin/monobank-sync

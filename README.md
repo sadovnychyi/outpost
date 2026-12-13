@@ -8,4 +8,7 @@ Always Free GCP `e2-micro` (`us-east1-b`, Standard Network Tier, 30 GB
 ```bash
 make create
 make tailscale-up
+make dns
+make secrets
+make deploy
 ```

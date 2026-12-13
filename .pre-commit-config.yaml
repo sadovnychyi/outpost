@@ -1,4 +1,3 @@
----
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 repos:
@@ -13,6 +12,8 @@ repos:
         priority: 70
       - id: check-merge-conflict
         priority: 70
+      - id: check-toml
+        priority: 70
       - id: check-yaml
         priority: 70
       - id: detect-private-key
@@ -21,6 +22,11 @@ repos:
         priority: 10
       - id: trailing-whitespace
         priority: 20
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      - id: taplo-format
+        priority: 30
   - repo: https://github.com/lyz-code/yamlfix
     rev: 1.19.1
     hooks:
@@ -50,3 +56,20 @@ repos:
       - id: gitlint
         args: [--staged, --ignore=B6, --msg-filename]
         stages: [commit-msg]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        priority: 50
+      - id: ruff-format
+        priority: 60
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: uvx ty check
+        language: system
+        types: [python]
+        pass_filenames: false
+        priority: 70

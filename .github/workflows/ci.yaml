@@ -1,4 +1,3 @@
----
 name: CI
 on:
   push:
@@ -31,6 +30,7 @@ jobs:
           make -n create > /dev/null
           make -n dns > /dev/null
           make -n secrets > /dev/null
+          make -n deploy > /dev/null
           make -n ssh-iap > /dev/null
           make -n tailscale-up > /dev/null
           make -n logs > /dev/null
