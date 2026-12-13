@@ -9,6 +9,7 @@ apt-get install -y \
   curl \
   ethtool \
   git \
+  rclone \
   tmux \
   unattended-upgrades
 

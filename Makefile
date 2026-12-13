@@ -3,7 +3,7 @@ ZONE := us-east1-b
 INSTANCE := outpost
 GCLOUD_FLAGS := --project=$(PROJECT) --billing-project=$(PROJECT)
 
-.PHONY: create dns ssh-iap tailscale-up logs
+.PHONY: create dns secrets ssh-iap tailscale-up logs
 
 create:
 	gcloud compute instances create $(INSTANCE) \
@@ -34,6 +34,14 @@ dns:
 	else \
 		cf dns records create -z dmit.ro --body "$$body"; \
 	fi
+
+secrets:
+	@set -eu; \
+	secret=$$(gcloud secrets versions access latest --secret=outpost-secrets $(GCLOUD_FLAGS)); \
+	printf '%s' "$$secret" | jq -er .rclone_conf \
+		| ssh sadovnychyi@$(INSTANCE).dmit.ro 'mkdir -p ~/.config/rclone && chmod 700 ~/.config/rclone && cat > ~/.config/rclone/rclone.conf && chmod 600 ~/.config/rclone/rclone.conf'; \
+	printf '%s' "$$secret" | jq -er .sa_key \
+		| ssh sadovnychyi@$(INSTANCE).dmit.ro 'cat > ~/.config/rclone/sa.json && chmod 600 ~/.config/rclone/sa.json'
 
 ssh-iap:
 	gcloud compute ssh $(INSTANCE) \
