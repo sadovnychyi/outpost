@@ -1,0 +1,35 @@
+---
+name: CI
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Cache prek
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/prek
+          key: prek-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Lint
+        run: uvx prek run --all-files
+      - name: Lint commits
+        run: uvx gitlint --ignore=B6 --commit HEAD
+      - name: Check Makefile syntax
+        run: |-
+          make -n create > /dev/null
+          make -n dns > /dev/null
+          make -n ssh-iap > /dev/null
+          make -n tailscale-up > /dev/null
+          make -n logs > /dev/null
