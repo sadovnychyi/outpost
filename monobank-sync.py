@@ -24,7 +24,6 @@ _ENV_FILE = Path.home() / '.config/monobank.env'
 _RATE_LIMIT_S = 61.0
 _CHUNK_S = 30 * 86400
 _MAX_ITEMS = 500
-_EMPTY_STREAK_LIMIT = 12
 _BACKFILL_SINCE = int(datetime(2017, 11, 1, tzinfo=UTC).timestamp())
 _RETRY_429_S = 65.0
 _MAX_429_RETRIES = 3
@@ -229,7 +228,6 @@ def _sync_account(
     saved = cursors.get(account_id)
     cursor = saved if backfill and isinstance(saved, int) else now
     stop_at = _BACKFILL_SINCE if backfill else now - _CHUNK_S
-    empty_streak = 0
 
     while cursor > stop_at:
         chunk_start = max(stop_at, cursor - _CHUNK_S)
@@ -261,10 +259,6 @@ def _sync_account(
             len(items),
             len(rows) - before,
         )
-        if backfill:
-            empty_streak = 0 if items else empty_streak + 1
-            if empty_streak >= _EMPTY_STREAK_LIMIT:
-                break
         cursor = chunk_start
 
     if backfill:
@@ -279,7 +273,7 @@ def main() -> None:
     parser.add_argument(
         '--backfill',
         action='store_true',
-        help='Walk backwards per account until 12 empty months or 2017-11-01.',
+        help='Walk backwards per account until start of history or 2017-11-01.',
     )
     args = parser.parse_args()
 
