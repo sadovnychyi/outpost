@@ -233,7 +233,17 @@ def _sync_account(
 
     while cursor > stop_at:
         chunk_start = max(stop_at, cursor - _CHUNK_S)
-        items = client.statement(account_id, chunk_start, cursor)
+        try:
+            items = client.statement(account_id, chunk_start, cursor)
+        except urllib.error.HTTPError as exc:
+            if (
+                backfill
+                and exc.code == 400
+                and b'out of bounds' in exc.read().lower()
+            ):
+                _log.info('%s/%s: reached start of history', account, currency)
+                break
+            raise
         before = len(rows)
         for item in items:
             rows[str(item['id'])] = _format_row(account, currency, code, item)
