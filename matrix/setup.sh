@@ -3,47 +3,57 @@ set -euo pipefail
 
 TUWUNEL_VERSION="v2.1.0"
 MAUTRIX_VERSION="v0.2611.0"
+# v0.2611.0 lacks PR #718 (Messenger ICDC E2EE fix); switch back to MAUTRIX_VERSION on v0.2612.0.
+MAUTRIX_META_VERSION="main-da2e1c8e"
+CLOUDFLARED_VERSION="2026.12.0"
 DOMAIN="outpost.dmit.ro"
 MATRIX_USER="@sadovnychyi:${DOMAIN}"
 BRIDGES=(whatsapp signal meta instagram telegram)
+declare -A UPDATED=()
 
 mkdir -p "$HOME/.local/bin" "$HOME/.config/matrix/appservices" "$HOME/.local/share/matrix/tuwunel"
 for name in "${BRIDGES[@]}"; do
   mkdir -p "$HOME/.config/matrix/$name" "$HOME/.local/share/matrix/$name"
 done
 
-if [ ! -x "$HOME/.local/bin/tuwunel" ]; then
-  if ! command -v zstd >/dev/null 2>&1; then
-    sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+install_bin() {
+  local dest="$1" version="$2" url="$3" zstd="${4:-0}"
+  local stamp="${dest}.version"
+  if [ -x "$dest" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$version" ]; then
+    return 0
   fi
-  curl -fsSL "https://github.com/matrix-construct/tuwunel/releases/download/${TUWUNEL_VERSION}/${TUWUNEL_VERSION}-release-default-x86_64-v3-linux-gnu-tuwunel.zst" \
-    | zstd -d > "$HOME/.local/bin/tuwunel.tmp"
-  chmod +x "$HOME/.local/bin/tuwunel.tmp"
-  mv "$HOME/.local/bin/tuwunel.tmp" "$HOME/.local/bin/tuwunel"
-fi
+  if [ "$zstd" = "1" ]; then
+    if ! command -v zstd >/dev/null 2>&1; then
+      sudo apt-get update -qq && sudo apt-get install -y -qq zstd
+    fi
+    curl -fsSL "$url" | zstd -d > "$dest.tmp"
+  else
+    curl -fsSL -o "$dest.tmp" "$url"
+  fi
+  chmod +x "$dest.tmp"
+  mv "$dest.tmp" "$dest"
+  printf '%s\n' "$version" > "$stamp"
+  UPDATED["$dest"]=1
+}
+
+install_bin "$HOME/.local/bin/tuwunel" "$TUWUNEL_VERSION" \
+  "https://github.com/matrix-construct/tuwunel/releases/download/${TUWUNEL_VERSION}/${TUWUNEL_VERSION}-release-default-x86_64-v3-linux-gnu-tuwunel.zst" 1
 
 download_bridge() {
   local name="$1" repo="$2" asset="$3"
-  local dest="$HOME/.local/bin/mautrix-$name"
-  if [ ! -x "$dest" ]; then
-    curl -fsSL -o "$dest.tmp" "https://github.com/mautrix/${repo}/releases/download/${MAUTRIX_VERSION}/${asset}"
-    chmod +x "$dest.tmp"
-    mv "$dest.tmp" "$dest"
-  fi
+  install_bin "$HOME/.local/bin/mautrix-$name" "$MAUTRIX_VERSION" \
+    "https://github.com/mautrix/${repo}/releases/download/${MAUTRIX_VERSION}/${asset}"
 }
 
 download_bridge whatsapp whatsapp mautrix-whatsapp-amd64
 download_bridge signal signal mautrix-signal-amd64
-download_bridge meta meta mautrix-meta-amd64
+install_bin "$HOME/.local/bin/mautrix-meta" "$MAUTRIX_META_VERSION" \
+  "https://mau.dev/mautrix/meta/-/jobs/artifacts/main/raw/mautrix-meta?job=build%20amd64"
 download_bridge instagram meta mautrix-instagram-amd64
 download_bridge telegram telegram mautrix-telegram-amd64
 
-if [ ! -x "$HOME/.local/bin/cloudflared" ]; then
-  curl -fsSL -o "$HOME/.local/bin/cloudflared.tmp" \
-    "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"
-  chmod +x "$HOME/.local/bin/cloudflared.tmp"
-  mv "$HOME/.local/bin/cloudflared.tmp" "$HOME/.local/bin/cloudflared"
-fi
+install_bin "$HOME/.local/bin/cloudflared" "$CLOUDFLARED_VERSION" \
+  "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-amd64"
 
 umask 077
 
@@ -134,6 +144,16 @@ for name in "${BRIDGES[@]}"; do
     echo "Skipping mautrix@telegram: set api_id and api_hash in ~/.config/matrix/telegram/config.yaml first" >&2
     continue
   fi
-  systemctl --user enable --now "mautrix@${name}.service"
+  if [ -n "${UPDATED["$HOME/.local/bin/mautrix-$name"]:-}" ]; then
+    systemctl --user enable "mautrix@${name}.service"
+    systemctl --user restart "mautrix@${name}.service"
+  else
+    systemctl --user enable --now "mautrix@${name}.service"
+  fi
 done
-systemctl --user enable --now cloudflared.service
+if [ -n "${UPDATED["$HOME/.local/bin/cloudflared"]:-}" ]; then
+  systemctl --user enable cloudflared.service
+  systemctl --user restart cloudflared.service
+else
+  systemctl --user enable --now cloudflared.service
+fi
