@@ -3,7 +3,7 @@ ZONE := us-east1-b
 INSTANCE := outpost
 GCLOUD_FLAGS := --project=$(PROJECT) --billing-project=$(PROJECT)
 
-.PHONY: create dns secrets deploy matrix ssh-iap tailscale-up logs
+.PHONY: create dns secrets deploy matrix agy ssh-iap tailscale-up logs
 
 create:
 	gcloud compute instances create $(INSTANCE) \
@@ -56,6 +56,11 @@ matrix:
 	scp matrix/tuwunel.toml sadovnychyi@$(INSTANCE).dmit.ro:~/.config/matrix/tuwunel.toml
 	scp systemd/tuwunel.service systemd/mautrix@.service systemd/cloudflared.service sadovnychyi@$(INSTANCE).dmit.ro:~/.config/systemd/user/
 	ssh sadovnychyi@$(INSTANCE).dmit.ro 'bash -s' < matrix/setup.sh
+
+agy:
+	ssh sadovnychyi@$(INSTANCE).dmit.ro 'mkdir -p ~/.config/systemd/user/antigravity-cli-daemon.service.d'
+	scp systemd/antigravity-cli-daemon.service.d/limits.conf sadovnychyi@$(INSTANCE).dmit.ro:~/.config/systemd/user/antigravity-cli-daemon.service.d/
+	ssh -t sadovnychyi@$(INSTANCE).dmit.ro 'set -eu; test -x ~/.local/bin/agy || curl -fsSL https://antigravity.google/cli/install.sh | bash; ~/.local/bin/agy login --status >/dev/null 2>&1 || ~/.local/bin/agy login --no-browser; sudo loginctl enable-linger sadovnychyi; ~/.local/bin/agy remote-control start --name $(INSTANCE); systemctl --user daemon-reload; systemctl --user restart antigravity-cli-daemon.service'
 
 ssh-iap:
 	gcloud compute ssh $(INSTANCE) \

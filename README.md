@@ -12,4 +12,5 @@ make dns
 make secrets
 make deploy
 make matrix
+make agy
 ```
