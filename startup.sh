@@ -9,10 +9,14 @@ apt-get install -y \
   curl \
   ethtool \
   git \
+  locales \
   rclone \
   tmux \
   unattended-upgrades \
   zstd
+
+sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+locale-gen en_US.UTF-8
 
 cat <<'EOF' > /etc/apt/apt.conf.d/20auto-upgrades
 APT::Periodic::Update-Package-Lists "1";
