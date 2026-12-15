@@ -94,7 +94,3 @@ reflow = true
 
 [tool.ty.environment]
 python-version = "3.11"
-
-[tool.yamlfix]
-explicit_start = false
-line_length = 80

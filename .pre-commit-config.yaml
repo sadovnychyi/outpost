@@ -27,13 +27,13 @@ repos:
     hooks:
       - id: taplo-format
         priority: 30
-  - repo: https://github.com/lyz-code/yamlfix
-    rev: 1.19.1
+  - repo: https://github.com/owenlamont/ryl-pre-commit
+    rev: v0.30.1
     hooks:
-      - id: yamlfix
+      - id: ryl-format
         priority: 30
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: v0.3.10
+    rev: v0.4.2
     hooks:
       - id: rumdl-check
         args: [--fix]
@@ -41,12 +41,12 @@ repos:
       - id: rumdl-fmt
         priority: 40
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.10.0.1
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
         priority: 70
   - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.7
+    rev: v1.7.12
     hooks:
       - id: actionlint
         priority: 70
